@@ -437,7 +437,7 @@ function drawCard() {
   if (age > 3.4) { S.card = null; return; }
   const slide = Math.min(1, age / 0.35);
   const ease = 1 - Math.pow(1 - slide, 3);
-  const y = -90 + ease * 150;
+  const y = -90 + ease * 200; // rests at y=110, clear of the HUD lines
   const alpha = age > 2.9 ? 1 - (age - 2.9) / 0.5 : 1;
   ctx.save(); ctx.globalAlpha = alpha;
   ctx.fillStyle = "#fff7e6"; rr(W / 2 - 300, y, 600, 84, 16); ctx.fill();
