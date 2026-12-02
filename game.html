@@ -168,12 +168,14 @@ function botThink() {
     if (g.x < front && g.x + g.w > p.x) gapEnd = Math.max(gapEnd, g.x + g.w); // currently over this gap
   }
   const overGap = gapEnd > p.x;
-  const jumpWindow = S.speed * (dangerIsGap ? 0.34 : 0.42);
+  const jumpWindow = S.speed * (dangerIsGap ? 0.30 : 0.36);
   if (p.grounded && danger < jumpWindow && danger > 0) { press(); return; }
   if (!p.grounded && p.jumps === 1 && S.unlocks.doubleJump) {
+    // double jump is for lava gaps only: a single jump always clears a bug,
+    // and spending the second jump on one lands the bot on the next bug
     const falling = gdir === 1 ? p.vy > 60 : p.vy < -60;
     const stillOverGap = overGap && gapEnd - front > 30;
-    if (falling && (stillOverGap || danger < S.speed * 0.3)) press();
+    if (falling && stillOverGap) press();
   }
 }
 
@@ -486,7 +488,14 @@ S.mode = "title";
 if (CAPTURE) {
   window.__game = {
     step: (dt) => { step(dt); draw(); },
-    state: () => ({ mode: S.mode, t: S.t, tokens: S.tokens, promptIdx: S.promptIdx }),
+    state: () => ({
+      mode: S.mode, t: S.t, tokens: S.tokens, promptIdx: S.promptIdx,
+      why: S.loseWhy || null, speed: Math.round(S.speed),
+      py: Math.round(S.player.y), pvy: Math.round(S.player.vy), jumps: S.player.jumps,
+      grounded: S.player.grounded,
+      obs: S.obstacles.map((o) => [Math.round(o.x), Math.round(o.w), Math.round(o.h)]),
+      gaps: S.gaps.map((g) => [Math.round(g.x), Math.round(g.w)]),
+    }),
     start: () => { reset(); },
   };
   draw();
